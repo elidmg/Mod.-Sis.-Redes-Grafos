@@ -12,14 +12,21 @@ implementando DOS estructuras simultáneas para optimizar y validar:
 2. Matriz de Distancias/Adyacencias (optimizada para el precálculo global).
 
 Contiene dos algoritmos principales de enrutamiento:
-- Dijkstra: Calcula la ruta bajo demanda usando una cola de prioridad.
-- Precálculo (Dantzig/Floyd-Warshall): Precalcula todas las rutas posibles 
-  desde el inicio en O(V^3), almacenando tanto las distancias mínimas 
+- Dijkstra: Calcula la ruta bajo demanda usando una cola de prioridad hecha
+  a mano (sin librerías externas: se busca manualmente el nodo pendiente
+  de menor costo en cada iteración). Admite un conjunto opcional de
+  ARISTAS PROHIBIDAS: esta es la adaptación de Dijkstra que exige el
+  enunciado para poder buscarle a una persona una ruta que no repita
+  ninguna cuadra ya utilizada por la otra (restricción de "no ser vistos
+  caminando juntos").
+- Precálculo (Floyd-Warshall): Precalcula los caminos mínimos entre TODOS 
+  los pares de nodos en O(V^3), almacenando tanto las distancias mínimas 
   como los nodos sucesores para poder reconstruir la ruta exacta en O(1).
+  NOTA: este es el algoritmo de Floyd-Warshall. No debe confundirse con
+  el algoritmo de Dantzig, que es una técnica distinta (también vista en
+  clase) para el mismo problema de caminos mínimos entre todos los pares.
 =============================================================================
 """
-
-import heapq
 
 class Grafo:
     def __init__(self):
@@ -51,25 +58,53 @@ class Grafo:
     # =========================================================================
     # ALGORITMO 1: MÉTODO EXPLÍCITO DE CONSULTA (DIJKSTRA)
     # =========================================================================
-    def dijkstra(self, inicio, objetivo):
+    def dijkstra(self, inicio, objetivo, aristas_prohibidas=None):
         """
         Algoritmo de Dijkstra adaptado para el proyecto.
         Retorna: (costo_minimo_total, [lista_con_la_ruta_exacta])
+
+        La cola de prioridad se implementa a mano con una lista: en cada
+        iteración se recorre la lista de nodos pendientes y se extrae el
+        de menor costo acumulado (equivalente a "pop" de una cola de
+        prioridad, pero sin usar ninguna librería externa). Para el tamaño
+        de grafo de este proyecto (cuadrícula urbana) el costo extra de la
+        búsqueda lineal es insignificante.
+
+        aristas_prohibidas: conjunto opcional de frozenset({nodoA, nodoB})
+        que el algoritmo debe tratar como si no existieran. Es la
+        ADAPTACIÓN de Dijkstra a la restricción de que Javier y Andreína no
+        pueden ser vistos caminando juntos: al buscarle una ruta alterna a
+        una de las dos personas, se le prohíben las cuadras que ya va a
+        usar la otra.
         """
+        if aristas_prohibidas is None:
+            aristas_prohibidas = set()
+
         # Validación de seguridad
         if inicio not in self.adjacencias or objetivo not in self.adjacencias:
             return float('inf'), []
 
-        # Cola de prioridad para explorar siempre el camino más barato primero
-        cola = [(0, inicio)]
-        
         # Diccionarios de rastreo
         costos = {nodo: float('inf') for nodo in self.adjacencias}
         costos[inicio] = 0
-        padres = {inicio: None} # Para reconstruir la ruta hacia atrás
+        padres = {inicio: None}  # Para reconstruir la ruta hacia atrás
+        visitados = set()
 
-        while cola:
-            costo_actual, nodo_actual = heapq.heappop(cola)
+        # Cola de prioridad manual: lista de (nodo, costo) pendientes de procesar
+        pendientes = [(inicio, 0)]
+
+        while pendientes:
+            # Buscar manualmente el pendiente con menor costo (extracción del mínimo)
+            idx_min = 0
+            for i in range(1, len(pendientes)):
+                if pendientes[i][1] < pendientes[idx_min][1]:
+                    idx_min = i
+            nodo_actual, costo_actual = pendientes.pop(idx_min)
+
+            # Si ya fue procesado con un costo mejor, lo ignoramos
+            if nodo_actual in visitados:
+                continue
+            visitados.add(nodo_actual)
 
             # Si llegamos al destino, reconstruimos la ruta desde el diccionario 'padres'
             if nodo_actual == objetivo:
@@ -78,26 +113,27 @@ class Grafo:
                 while nodo_rastreo is not None:
                     ruta.append(nodo_rastreo)
                     nodo_rastreo = padres[nodo_rastreo]
-                return costo_actual, ruta[::-1] # Invertimos para que vaya de Inicio -> Fin
-
-            # Optimización: ignorar rutas más lentas que las ya encontradas
-            if costo_actual > costos[nodo_actual]:
-                continue
+                return costo_actual, ruta[::-1]  # Invertimos para que vaya de Inicio -> Fin
 
             # Exploración de vecinos
             for vecino, peso in self.adjacencias[nodo_actual]:
+                if vecino in visitados:
+                    continue
+                # No se puede pisar una cuadra ya reservada por la otra persona
+                if frozenset((nodo_actual, vecino)) in aristas_prohibidas:
+                    continue
                 nuevo_costo = costo_actual + peso
-                
-                # Si encontramos un atajo, lo registramos y lo metemos a la cola
+
+                # Si encontramos un atajo, lo registramos y lo agregamos a los pendientes
                 if nuevo_costo < costos[vecino]:
                     costos[vecino] = nuevo_costo
                     padres[vecino] = nodo_actual
-                    heapq.heappush(cola, (nuevo_costo, vecino))
+                    pendientes.append((vecino, nuevo_costo))
 
-        return float('inf'), [] # Retorno de falla si no hay camino posible
+        return float('inf'), []  # Retorno de falla si no hay camino posible
 
     # =========================================================================
-    # ALGORITMO 2: MÉTODO DE PRECÁLCULO GLOBAL (DANTZIG / FLOYD-WARSHALL)
+    # ALGORITMO 2: MÉTODO DE PRECÁLCULO GLOBAL (FLOYD-WARSHALL)
     # =========================================================================
     def _inicializar_matrices(self):
         """Prepara las matrices de distancias y de rutas con valores iniciales."""
