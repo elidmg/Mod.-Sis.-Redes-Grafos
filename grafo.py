@@ -1,33 +1,3 @@
-"""
-=============================================================================
-ARCHIVO: grafo.py
-RESUMEN: 
-Este archivo constituye el "Motor del Grafo" (Fase 1 del proyecto). 
-Implementa la clase base 'Grafo' encargada de toda la lógica matemática y 
-las estructuras de datos nativas (sin usar librerías de terceros).
-
-Cumple con la restricción de usar representaciones vistas en clase, 
-implementando DOS estructuras simultáneas para optimizar y validar:
-1. Lista de Adyacencias (optimizada para Dijkstra en grafos dispersos).
-2. Matriz de Distancias/Adyacencias (optimizada para el precálculo global).
-
-Contiene dos algoritmos principales de enrutamiento:
-- Dijkstra: Calcula la ruta bajo demanda usando una cola de prioridad hecha
-  a mano (sin librerías externas: se busca manualmente el nodo pendiente
-  de menor costo en cada iteración). Admite un conjunto opcional de
-  ARISTAS PROHIBIDAS: esta es la adaptación de Dijkstra que exige el
-  enunciado para poder buscarle a una persona una ruta que no repita
-  ninguna cuadra ya utilizada por la otra (restricción de "no ser vistos
-  caminando juntos").
-- Precálculo (Floyd-Warshall): Precalcula los caminos mínimos entre TODOS 
-  los pares de nodos en O(V^3), almacenando tanto las distancias mínimas 
-  como los nodos sucesores para poder reconstruir la ruta exacta en O(1).
-  NOTA: este es el algoritmo de Floyd-Warshall. No debe confundirse con
-  el algoritmo de Dantzig, que es una técnica distinta (también vista en
-  clase) para el mismo problema de caminos mínimos entre todos los pares.
-=============================================================================
-"""
-
 class Grafo:
     def __init__(self):
         # Nodos registrados en el grafo

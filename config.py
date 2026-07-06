@@ -1,18 +1,3 @@
-"""
-=============================================================================
-ARCHIVO: config.py
-RESUMEN:
-Datos del enunciado (límites de la cuadrícula, penalizaciones de tiempo por
-vía, casas de Javier/Andreína y destinos iniciales), separados del código
-de lógica (grafo.py, ciudad.py) y de la interfaz (main.py) para evitar
-hardcoding disperso dentro de la lógica del programa.
-
-Este archivo se importa desde main.py como un import ENTRE ARCHIVOS PROPIOS
-del proyecto (permitido), por lo que no hace falta usar "json" ni "os" para
-leer configuración externa: los datos simplemente viven en este módulo.
-=============================================================================
-"""
-
 # Límites de la cuadrícula de Bogotá (Calle 50-55, Carrera 10-15)
 GRID = {
     'calle_min': 50,

@@ -1,35 +1,3 @@
-"""
-=============================================================================
-ARCHIVO: ciudad.py
-RESUMEN: 
-Este archivo constituye la "Lógica de Negocio y Ciudad" (Fase 2).
-Su responsabilidad es modelar la cuadrícula específica de Bogotá definida 
-en el enunciado (Calles 50 a 55, Carreras 10 a 15) e inyectar las 
-penalizaciones de tiempo según la vía.
-
-Funciones clave:
-- Construye el grafo mapeando las intersecciones como nodos (calle, carrera).
-- Aplica las reglas paramétricas de tiempo (Calle 51 = 10 min, 
-  Carreras 11,12,13 = 7 min, resto = 5 min).
-- Ejecuta el precálculo general del grafo al inicializarse.
-- Compara los resultados de Dijkstra (ruta en vivo) y Floyd-Warshall 
-  (precálculo) para calcular quién debe salir antes y asegurar la 
-  sincronización exacta.
-- Si las rutas óptimas individuales de Javier y Andreína comparten alguna
-  cuadra, le busca a uno de los dos (el que resulte en menor tiempo TOTAL
-  de la pareja) una ruta alterna que no repita ninguna cuadra ya usada por
-  el otro, usando la versión de Dijkstra con aristas prohibidas de
-  grafo.py. Así se cumplen a la vez las dos restricciones del enunciado:
-  llegar sincronizados y no ser vistos caminando juntos.
-
-NOTA SOBRE HARDCODING:
-Los límites de la cuadrícula y las penalizaciones de tiempo por vía NO 
-tienen valores por defecto aquí: se reciben como parámetros del 
-constructor, cargados desde config.py en main.py. Así, ningún dato 
-del enunciado queda fijo dentro del código fuente.
-=============================================================================
-"""
-
 from grafo import Grafo
 
 class BogotaGrid:

@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 
 
 # =============================================================================
-# CONSTRUCCIÓN DEL ESTADO INICIAL (a partir de config.py, cero hardcoding aquí)
+# CONSTRUCCIÓN DEL ESTADO INICIAL 
 # =============================================================================
 def construir_ciudad():
     return BogotaGrid(
@@ -107,7 +107,7 @@ def calcular_y_mostrar(ciudad, casa_javier, casa_andreina, nombre_destino, desti
 
 
 # =============================================================================
-# VISUALIZACIÓN (única sección que usa librerías externas: solo para dibujar)
+# VISUALIZACIÓN 
 # =============================================================================
 def dibujar_mapa(limites, casa_javier, casa_andreina, destino_coords, resultado):
     G = nx.Graph()
